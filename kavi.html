@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie.com | Cinema & Movie Guide</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #0b0b10;
+      color: #f7f5fb;
+      font-family: Arial, sans-serif;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 7%;
+      border-bottom: 1px solid #292831;
+      background: #0b0b10;
+    }
+
+    .brand {
+      color: #f34b58;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .brand span {
+      color: #fff;
+    }
+
+    .nav {
+      display: flex;
+      gap: 25px;
+    }
+
+    .nav a {
+      color: #d0cbd5;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .nav a:hover {
+      color: #ffc66d;
+    }
+
+    .location {
+      font-size: 12px;
+    }
+
+    .hero {
+      min-height: 420px;
+      padding: 70px 7%;
+      background:
+        radial-gradient(ellipse at 80% 50%, #79263b99, transparent 38%),
+        linear-gradient(110deg, #111019, #21121c);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "🎬";
+      position: absolute;
+      right: 10%;
+      top: 50%;
+      transform: translateY(-50%) rotate(-10deg);
+      font-size: clamp(120px, 20vw, 230px);
+      opacity: 0.8;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      color: #ffc66d;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0;
+      font-family: Georgia, serif;
+      font-size: clamp(42px, 6vw, 68px);
+      line-height: 1.05;
+    }
+
+    .hero p {
+      max-width: 480px;
+      color: #d0cbd5;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .btn {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 6px;
+      background: #f34b58;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .btn.secondary {
+      border: 1px solid #393740;
+      background: #ffffff12;
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: auto;
+      padding: 0 25px;
+    }
+
+    .section {
+      padding: 42px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-bottom: 5px;
+      font-size: 23px;
+    }
+
+    .sub {
+      color: #a3a3b2;
+      font-size: 12px;
+    }
+
+    .searchbox {
+      display: flex;
+      max-width: 330px;
+      overflow: hidden;
+      border: 1px solid #302f38;
+      border-radius: 7px;
+      background: #15151d;
+    }
+
+    .searchbox input {
+      min-width: 0;
+      flex: 1;
+      padding: 10px 12px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: white;
+      font-size: 12px;
+    }
+
+    .searchbox button {
+      padding: 0 12px;
+      border: 0;
+      background: transparent;
+      color: #aaa;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter {
+      padding: 8px 13px;
+      border: 1px solid #302f38;
+      border-radius: 20px;
+      background: transparent;
+      color: #bbb8c5;
+      font-size: 11px;
+    }
+
+    .filter.active,
+    .filter:hover {
+      border-color: #f34b58;
+      background: #f34b5820;
+      color: white;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid #292831;
+      border-radius: 10px;
+      background: #14141c;
+      transition: 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #6a414d;
+    }
+
+    .poster {
+      position: relative;
+      display: flex;
+      align-items: end;
+      height: 205px;
+      padding: 14px;
+      background:
+        linear-gradient(0deg, #090910e8, transparent 70%),
+        var(--poster);
+    }
+
+    .poster-title {
+      position: relative;
+      font: bold 22px Georgia, serif;
+      text-shadow: 0 2px 6px black;
+    }
+
+    .tag,
+    .rating {
+      position: absolute;
+      top: 12px;
+      padding: 5px 8px;
+      border-radius: 4px;
+      background: #101017dd;
+      font-size: 10px;
+    }
+
+    .tag {
+      left: 12px;
+    }
+
+    .rating {
+      right: 12px;
+      color: #ffc66d;
+    }
+
+    .card-info {
+      padding: 13px;
+    }
+
+    .meta {
+      margin-bottom: 12px;
+      color: #a3a3b2;
+      font-size: 11px;
+    }
+
+    .times {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .time {
+      padding: 7px 9px;
+      border: 1px solid #363642;
+      border-radius: 5px;
+      background: #20202a;
+      color: #e4e1ea;
+      font-size: 10px;
+    }
+
+    .time:hover {
+      border-color: #f34b58;
+    }
+
+    .guide {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .guide-card {
+      padding: 20px;
+      border: 1px solid #292831;
+      border-radius: 9px;
+      background: #14141c;
+    }
+
+    .guide-card h3 {
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .guide-card p {
+      color: #a3a3b2;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      padding: 24px 7%;
+      border-top: 1px solid #292831;
+      color: #a3a3b2;
+      font-size: 11px;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 10;
+      bottom: 24px;
+      left: 50%;
+      padding: 12px 18px;
+      transform: translate(-50%, 20px);
+      border-radius: 8px;
+      background: #f7f5fb;
+      color: #17131a;
+      font-size: 13px;
+      font-weight: bold;
+      opacity: 0;
+      transition: 0.25s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero::after {
+        right: 4%;
+        opacity: 0.35;
+      }
+
+      .location {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar {
+        padding: 16px 5%;
+      }
+
+      .nav {
+        gap: 12px;
+      }
+
+      .nav a {
+        font-size: 11px;
+      }
+
+      .hero {
+        padding: 55px 6%;
+      }
+
+      .hero::after {
+        right: -15px;
+        top: 70%;
+        font-size: 130px;
+      }
+
+      .wrap {
+        padding: 0 17px;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .grid {
+        gap: 10px;
+      }
+
+      .poster {
+        height: 165px;
+      }
+
+      .poster-title {
+        font-size: 18px;
+      }
+
+      .guide {
+        grid-template-columns: 1fr;
+      }
+
+      .footer {
+        flex-direction: column;
+        gap: 9px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">Movie<span>.com</span></div>
+
+    <nav class="nav">
+      <a href="#movies">Now Showing</a>
+      <a href="#guide">Movie Guide</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <div class="location">📍 Chennai, India</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">Lights. Camera. Your next favorite.</div>
+        <h1>Find your next<br>movie night.</h1>
+        <p>Explore what's playing, discover stories worth watching, and pick a showtime that works for you—all in one place.</p>
+
+        <div class="actions">
+          <button class="btn" onclick="document.querySelector('#movies').scrollIntoView({behavior:'smooth'})">
+            EXPLORE MOVIES →
+          </button>
+          <button class="btn secondary" onclick="document.querySelector('#guide').scrollIntoView({behavior:'smooth'})">
+            MOVIE GUIDE
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="section" id="movies">
+        <div class="section-head">
+          <div>
+            <h2>Now Showing</h2>
+            <div class="sub">Handpicked films and today's showtimes</div>
+          </div>
+
+          <div class="searchbox">
+            <input id="search" type="search" placeholder="Search movies or genres..." aria-label="Search movies">
+            <button onclick="document.querySelector('#search').value='';filterMovies()">✕</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <button class="filter active" data-genre="All">All Films</button>
+          <button class="filter" data-genre="Action">Action</button>
+          <button class="filter" data-genre="Drama">Drama</button>
+          <button class="filter" data-genre="Sci-Fi">Sci-Fi</button>
+          <button class="filter" data-genre="Comedy">Comedy</button>
+        </div>
+
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <section class="section" id="guide">
+        <div class="section-head">
+          <div>
+            <h2>Your Movie Guide</h2>
+            <div class="sub">Quick tips for a better cinema night</div>
+          </div>
+        </div>
+
+        <div class="guide">
+          <article class="guide-card">
+            <h3>🎟️ Choose your seats early</h3>
+            <p>Popular evening shows fill up fast. Pick a showtime and arrive a little early to settle in before the previews begin.</p>
+          </article>
+
+          <article class="guide-card">
+            <h3>⭐ Find a film for your mood</h3>
+            <p>Browse by genre, check the rating, and read the movie details to find a story that feels right tonight.</p>
+          </article>
+
+          <article class="guide-card">
+            <h3>🍿 Make it a movie night</h3>
+            <p>Invite your favorite people, silence your phone, and enjoy the big-screen experience from the opening scene to the credits.</p>
+          </article>
+
+          <article class="guide-card">
+            <h3>ℹ️ About showtimes</h3>
+            <p>Showtimes on this demo portal are sample listings for a student project. Replace them with your local cinema's schedule.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer" id="about">
+    <span>© 2026 Movie.com</span>
+    <span>Made for movie lovers • Sample showtimes</span>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const movies = [
+      {
+        title: "The Last Orbit",
+        genre: "Sci-Fi",
+        rating: "8.7",
+        duration: "2h 18m",
+        language: "English",
+        tag: "PREMIERE",
+        emoji: "🚀",
+        bg: "linear-gradient(145deg,#122d54,#44205b 54%,#ed784e)",
+        times: ["10:30 AM", "1:45 PM", "6:30 PM"]
+      },
+      {
+        title: "Midnight Run",
+        genre: "Action",
+        rating: "8.2",
+        duration: "2h 05m",
+        language: "Tamil",
+        tag: "ACTION",
+        emoji: "🏎️",
+        bg: "linear-gradient(145deg,#170f29,#942e38 56%,#f1a24a)",
+        times: ["11:15 AM", "3:20 PM", "8:10 PM"]
+      },
+      {
+        title: "Letters to June",
+        genre: "Drama",
+        rating: "9.0",
+        duration: "1h 56m",
+        language: "English",
+        tag: "CRITIC PICK",
+        emoji: "🌆",
+        bg: "linear-gradient(145deg,#416b78,#9b6e75 57%,#e7b277)",
+        times: ["9:45 AM", "2:10 PM", "7:00 PM"]
+      },
+      {
+        title: "Laugh Track",
+        genre: "Comedy",
+        rating: "7.8",
+        duration: "1h 48m",
+        language: "Tamil",
+        tag: "FEEL GOOD",
+        emoji: "🎭",
+        bg: "linear-gradient(145deg,#cc563d,#e9a844 55%,#633d73)",
+        times: ["10:00 AM", "4:00 PM", "9:15 PM"]
+      },
+      {
+        title: "The Deep Blue",
+        genre: "Drama",
+        rating: "8.4",
+        duration: "2h 10m",
+        language: "Malayalam",
+        tag: "MUST WATCH",
+        emoji: "🌊",
+        bg: "linear-gradient(145deg,#063a56,#167b92 55%,#e1b28c)",
+        times: ["12:00 PM", "5:10 PM", "8:45 PM"]
+      },
+      {
+        title: "Neon City",
+        genre: "Sci-Fi",
+        rating: "8.1",
+        duration: "2h 02m",
+        language: "English",
+        tag: "IMAX",
+        emoji: "🌃",
+        bg: "linear-gradient(145deg,#182550,#632b78 52%,#eb4c79)",
+        times: ["10:50 AM", "2:35 PM", "7:40 PM"]
+      },
+      {
+        title: "Operation Dawn",
+        genre: "Action",
+        rating: "7.9",
+        duration: "2h 22m",
+        language: "Telugu",
+        tag: "BLOCKBUSTER",
+        emoji: "🛩️",
+        bg: "linear-gradient(145deg,#3c3028,#a25432 55%,#d8ae5e)",
+        times: ["9:30 AM", "1:30 PM", "6:15 PM"]
+      },
+      {
+        title: "Sunday Best",
+        genre: "Comedy",
+        rating: "8.3",
+        duration: "1h 52m",
+        language: "Hindi",
+        tag: "FAMILY",
+        emoji: "☀️",
+        bg: "linear-gradient(145deg,#e98952,#ebbb71 57%,#579a8a)",
+        times: ["11:00 AM", "3:00 PM", "8:00 PM"]
+      }
+    ];
+
+    let activeGenre = "All";
+
+    function renderMovies(list) {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+
+      if (list.length === 0) {
+        grid.innerHTML = '<p style="color:#aaa;grid-column:1/-1">No movies found. Try another search.</p>';
+        return;
+      }
+
+      list.forEach(movie => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        card.innerHTML = `
+          <div class="poster" style="--poster:${movie.bg}">
+            <span class="tag">${movie.tag}</span>
+            <span class="rating">★ ${movie.rating}</span>
+            <div class="poster-title">${movie.emoji} ${movie.title}</div>
+          </div>
+          <div class="card-info">
+            <div class="meta">${movie.genre} • ${movie.duration} • ${movie.language}</div>
+            <div class="times">
+              ${movie.times.map(time =>
+                `<button class="time" data-title="${movie.title}" data-time="${time}">${time}</button>`
+              ).join("")}
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll(".time").forEach(button => {
+        button.addEventListener("click", () => {
+          showToast(`🎟️ ${button.dataset.title} · ${button.dataset.time} selected`);
+        });
+      });
+    }
+
+    function filterMovies() {
+      const query = document.getElementById("search").value.toLowerCase();
+
+      const filteredMovies = movies.filter(movie => {
+        const matchesGenre = activeGenre === "All" || movie.genre === activeGenre;
+        const matchesSearch =
+          `${movie.title} ${movie.genre} ${movie.language}`
+            .toLowerCase()
+            .includes(query);
+
+        return matchesGenre && matchesSearch;
+      });
+
+      renderMovies(filteredMovies);
+    }
+
+    document.querySelectorAll(".filter").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelector(".filter.active").classList.remove("active");
+        button.classList.add("active");
+        activeGenre = button.dataset.genre;
+        filterMovies();
+      });
+    });
+
+    document.getElementById("search").addEventListener("input", filterMovies);
+
+    let toastTimer;
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    renderMovies(movies);
+  </script>
+</body>
+</html>
